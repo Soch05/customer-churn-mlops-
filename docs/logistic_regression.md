@@ -82,3 +82,49 @@ désabonnement client (dataset Telco Customer Churn, cible `Churn`).
 
 &#x20; nom `churn\_logistic\_regression`.
 
+## Résultats
+
+### Meilleur trial (étude `study_LogisticRegression`, 30 trials)
+
+| Hyperparamètre | Valeur |
+|---|---|
+| `C` | 0,0175 |
+| `solver` | lbfgs |
+| `class_weight` | balanced |
+| `penalty` | l2 |
+| `max_iter` | 1000 |
+
+F1-score sur Validation : **0,6314**.
+
+### Modèle final (réentraîné sur Train + Validation, évalué sur Test)
+
+| Métrique | Valeur |
+|---|---|
+| Accuracy | 0,7445 |
+| Precision | 0,5122 |
+| Recall | 0,7861 |
+| F1-score | 0,6203 |
+| ROC-AUC | 0,8390 |
+
+Le modèle est enregistré dans le MLflow Model Registry sous le nom
+`churn_logistic_regression` (version 1).
+
+### Justification du choix
+
+- **`class_weight=balanced`** : environ un client sur quatre part. Sans
+  pondération, le modèle favorise la classe majoritaire. Avec elle, il détecte
+  mieux les clients qui risquent de partir, ce qui est l'objectif métier.
+- **`C` faible (0,0175)** : régularisation forte, qui limite le surapprentissage.
+  Le F1 sur Test (0,620) est proche du F1 sur Validation (0,631), signe que le
+  modèle généralise bien.
+- **Le F1 est la bonne métrique ici** : l'accuracy (0,745) est proche de celle d'un
+  modèle qui prédirait « le client reste » pour tout le monde, car les classes
+  sont déséquilibrées. Le recall (0,786) et le ROC-AUC (0,839) montrent que le
+  modèle repère bien les clients qui partent.
+- **Limite** : la precision est de 0,512. Environ la moitié des clients signalés
+  comme à risque ne partiraient pas. Ce compromis est acceptable si le coût d'une
+  action de fidélisation est faible par rapport à celui d'un client perdu.
+
+La comparaison avec le Random Forest de l'autre membre du binôme est présentée
+dans le rapport de synthèse.
+
