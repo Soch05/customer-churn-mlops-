@@ -27,6 +27,7 @@ def load_and_split(path=DATA_PATH, val_size=0.2, test_size=0.2):
     y = df["Churn"]
     X = df.drop(columns=["Churn"])
     X = pd.get_dummies(X, drop_first=True, dtype=float)
+    X = X.astype(float)
 
     X_tmp, X_test, y_tmp, y_test = train_test_split(
         X, y, test_size=test_size, stratify=y, random_state=RANDOM_STATE
