@@ -10,3 +10,4 @@ data/
 .spyder-py3/
 .DS_Store
 *.db
+.pdf
